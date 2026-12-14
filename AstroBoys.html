@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grand Line EcoRealm: Biodiversity & Climate Resilience</title>
+  <style>
+    :root {
+      --ocean-deep: #0b2545;
+      --ocean-mid: #134074;
+      --sand: #f4e4c1;
+      --parchment: #fdf6e3;
+      --gold: #d4a373;
+      --crimson: #c1121f;
+      --emerald: #2a9d8f;
+      --text-dark: #1d1e2c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--ocean-deep) 0%, var(--ocean-mid) 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* Header */
+    header {
+      background: rgba(11, 37, 69, 0.95);
+      color: var(--sand);
+      text-align: center;
+      padding: 25px 20px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ffd166;
+    }
+
+    header p {
+      margin-top: 8px;
+      font-size: 1rem;
+      color: #e0fbfc;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1150px;
+      margin: 25px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 25px;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards / Parchment Panels */
+    .panel {
+      background: var(--parchment);
+      border: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel h2 {
+      color: var(--ocean-deep);
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 8px;
+      margin-bottom: 15px;
+      font-size: 1.35rem;
+    }
+
+    /* Interactive Island Map */
+    .map-box {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      background: radial-gradient(circle at center, #219ebc 0%, #023047 100%);
+      border-radius: 10px;
+      border: 3px solid #8d6e63;
+      overflow: hidden;
+    }
+
+    /* Island SVG Shape */
+    .island-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Clickable Map Pins */
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border: 3px solid var(--crimson);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+      z-index: 5;
+    }
+
+    .pin:hover {
+      transform: translate(-50%, -50%) scale(1.18);
+      box-shadow: 0 0 15px #ffd166;
+    }
+
+    .pin.fruit-pin {
+      border-color: #7209b7;
+      background: #f3e8ff;
+    }
+
+    .pin-label {
+      position: absolute;
+      top: 46px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Health & Resilience Meter */
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #e9edc9;
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+      border: 1px solid #ccd5ae;
+    }
+
+    .progress-wrap {
+      width: 60%;
+      background: #ccc;
+      height: 20px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 65%;
+      background: var(--emerald);
+      transition: width 0.4s ease, background 0.4s ease;
+    }
+
+    /* Info Display Box */
+    .detail-card {
+      background: #fff;
+      border-left: 5px solid var(--ocean-mid);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      min-height: 160px;
+    }
+
+    .detail-card h3 {
+      color: var(--crimson);
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .badge-island { background: var(--emerald); }
+    .badge-fruit { background: #7209b7; }
+
+    /* Action Buttons */
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.88; }
+    .btn-threat { background: var(--crimson); color: #fff; }
+    .btn-protect { background: var(--emerald); color: #fff; }
+    .btn-reset { background: #495057; color: #fff; }
+
+    /* Tables Section */
+    .tables-section {
+      max-width: 1150px;
+      margin: 25px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    @media (max-width: 900px) {
+      .tables-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: #fff;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid #d4a373;
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--ocean-deep);
+      color: #ffd166;
+    }
+
+    tr:nth-child(even) {
+      background: #faf3dd;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🏴‍☠️ Grand Line EcoRealm: Island Biome & Devil Fruit Ecology</h1>
+    <p>Interactive Fictional Digital Biome for Biodiversity Conservation & Climate Resilience (BSIT-2B)</p>
+  </header>
+
+  <div class="container">
+    <!-- LEFT: Interactive Island & Devil Fruit Map -->
+    <div class="panel">
+      <h2>🗺️ Interactive Grand Line Island Map</h2>
+      <p style="font-size: 0.9rem; margin-bottom: 10px;">
+        Click on the <strong>Islands (🏝️)</strong> and <strong>Devil Fruits (🍇)</strong> on the map to explore their ecological roles, threats, and conservation strategies.
+      </p>
+
+      <div class="map-box" id="mapBox">
+        <!-- Custom SVG Grand Line Island Terrain -->
+        <svg class="island-svg" viewBox="0 0 600 400" preserveAspectRatio="none">
+          <!-- Ocean Waves -->
+          <path d="M0,350 Q150,330 300,350 T600,350 L600,400 L0,400 Z" fill="#0077b6" opacity="0.5"/>
+          <!-- Main Island Base (Sand) -->
+          <path d="M110,270 Q90,180 180,120 Q290,60 420,110 Q510,160 480,270 Q430,340 290,330 Q150,340 110,270 Z" fill="#e9c46a" stroke="#d4a373" stroke-width="5"/>
+          <!-- Forest / Jungle Zone -->
+          <path d="M145,250 Q135,180 205,140 Q295,95 395,135 Q465,175 440,250 Q395,305 290,295 Q180,305 145,250 Z" fill="#2a9d8f"/>
+          <!-- Volcanic / Highland Peak -->
+          <polygon points="295,115 235,215 355,215" fill="#6c757d"/>
+          <polygon points="295,115 275,150 315,150" fill="#ffffff"/>
+          <!-- River -->
+          <path d="M295,170 Q320,220 270,260 T290,330" fill="none" stroke="#48cae4" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Island Zones -->
+        <div class="pin" style="top: 34%; left: 49%;" onclick="selectZone('drumPeak')">
+          🏔️<span class="pin-label">Drum Winter Peak</span>
+        </div>
+        <div class="pin" style="top: 56%; left: 32%;" onclick="selectZone('boinForest')">
+          🌴<span class="pin-label">Boin Jungle Canopy</span>
+        </div>
+        <div class="pin" style="top: 74%; left: 55%;" onclick="selectZone('fishmanCoast')">
+          🏖️<span class="pin-label">Sabaody Mangrove Coast</span>
+        </div>
+        <div class="pin" style="top: 48%; left: 68%;" onclick="selectZone('punkVolcano')">
+          🌋<span class="pin-label">Punk Hazard Ridge</span>
+        </div>
+
+        <!-- Devil Fruits (Eco-Guardians) -->
+        <div class="pin fruit-pin" style="top: 63%; left: 42%;" onclick="selectZone('moriFruit')">
+          🥦<span class="pin-label">Mori Mori no Mi</span>
+        </div>
+        <div class="pin fruit-pin" style="top: 30%; left: 62%;" onclick="selectZone('hieFruit')">
+          ❄️<span class="pin-label">Hie Hie no Mi</span>
+        </div>
+        <div class="pin fruit-pin" style="top: 76%; left: 35%;" onclick="selectZone('numaFruit')">
+          🌊<span class="pin-label">Bari Bari / Coast Fruit</span>
+        </div>
+      </div>
+
+      <!-- Ecosystem Health Bar -->
+      <div class="stats-bar">
+        <div>
+          <strong>Biome Resilience Score:</strong> <span id="healthText">65%</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="healthBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Inspector & Climate Simulator -->
+    <div class="panel">
+      <h2>🔍 Biome & Devil Fruit Inspector</h2>
+
+      <div class="detail-card" id="detailCard">
+        <span class="badge badge-island">ISLAND BIOME OVERVIEW</span>
+        <h3>Welcome to Grand Line EcoRealm</h3>
+        <p>
+          This digital biome simulates a fictional Grand Line island where natural ecosystems and Devil Fruit abilities work together to combat climate change and environmental threats.
+        </p>
+        <p style="margin-top: 8px; color: #555;">
+          👉 <em>Select any icon on the map to view its ecological profile.</em>
+        </p>
+      </div>
+
+      <h2>⚡ Climate Threat & Action Simulator</h2>
+      <p style="font-size: 0.88rem; margin-bottom: 10px;">
+        Test the impact of environmental threats and conservation actions on the island's ecosystem health:
+      </p>
+
+      <div class="btn-group">
+        <button class="btn-threat" onclick="updateHealth(-15, '⚠️ Aqua Laguna Storm Surge! Coastal meadows have been flooded (-15%).')">
+          🌊 Trigger Aqua Laguna Surge
+        </button>
+        <button class="btn-threat" onclick="updateHealth(-12, '🔥 Wildfire & Eruption! Dry slopes and forest edges damaged (-12%).')">
+          🔥 Trigger Wildfire / Eruption
+        </button>
+        <button class="btn-protect" onclick="updateHealth(+15, '🌳 Mori Mori Reforestation! Native trees and forest cover restored (+15%).')">
+          🌱 Activate Mori Mori Reforestation
+        </button>
+        <button class="btn-protect" onclick="updateHealth(+12, '❄️ Hie Hie Glacier Shield! Highland snow cover stabilized (+12%).')">
+          ❄️ Activate Hie Hie Cooling
+        </button>
+        <button class="btn-reset" onclick="resetHealth()">
+          🔄 Reset Biome
+        </button>
+      </div>
+
+      <p id="simLog" style="margin-top: 12px; font-weight: bold; color: var(--ocean-deep); font-size: 0.9rem;">
+        Status: Stable Grand Line Climate.
+      </p>
+    </div>
+  </div>
+
+  <!-- BOTTOM: Structured Tables -->
+  <div class="tables-section">
+    <!-- Table 1: Possible Threats -->
+    <div class="panel">
+      <h2>⚠️ Possible Island & Biome Threats</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Threats</th>
+            <th>Grand Line Biome Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Aqua Laguna (Sea Level Rise)</strong></td>
+            <td>High tide surges flooding coastal mangroves and Sabaody beaches.</td>
+          </tr>
+          <tr>
+            <td><strong>Invasive Sea Beasts & Predators</strong></td>
+            <td>Non-native predators preying on ground-nesting island birds.</td>
+          </tr>
+          <tr>
+            <td><strong>Punk Hazard Volcanic Eruptions</strong></td>
+            <td>Magma flows and ash destroying surrounding forest habitats.</td>
+          </tr>
+          <tr>
+            <td><strong>Landslides & Soil Erosion</strong></td>
+            <td>Heavy Grand Line storms washing away cleared mountain slopes.</td>
+          </tr>
+          <tr>
+            <td><strong>Drum Peak Snow Loss</strong></td>
+            <td>Rising sea temperatures shrinking the highland snow habitat.</td>
+          </tr>
+          <tr>
+            <td><strong>Drought & Wildfire</strong></td>
+            <td>Extreme heat drying out lowland grasslands and causing fires.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Table 2: Conservation & Devil Fruit Strategies -->
+    <div class="panel">
+      <h2>🛡️ Conservation & Devil Fruit Strategies</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Focus Area</th>
+            <th>Adaptation & Fruit-Assisted Strategy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Coastal Buffers</strong></td>
+            <td>Restoring Sabaody mangrove roots to absorb storm surges.</td>
+          </tr>
+          <tr>
+            <td><strong>Mori Mori Reforestation</strong></td>
+            <td>Rapidly regrowing native trees and clearing invasive flora.</td>
+          </tr>
+          <tr>
+            <td><strong>Hie Hie Summit Protection</strong></td>
+            <td>Stabilizing mountain snow cover and protecting highland species.</td>
+          </tr>
+          <tr>
+            <td><strong>Volcano Buffer Zones</strong></td>
+            <td>Monitoring magma activity and building stone lava barriers.</td>
+          </tr>
+          <tr>
+            <td><strong>Predator & Sanctuary Control</strong></td>
+            <td>Protecting nesting grounds of South Birds and native fauna.</td>
+          </tr>
+          <tr>
+            <td><strong>Firebreaks & Rotated Grazing</strong></td>
+            <td>Planting drought-resistant crops and preventing overgrazing.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let health = 65;
+
+    const zones = {
+      drumPeak: {
+        type: 'ISLAND ZONE',
+        badgeClass: 'badge-island',
+        title: '🏔️ Drum Winter Peak (Highland Biome)',
+        desc: 'The highest alpine region on the island, home to snow rabbits and cold-adapted flora. Highly vulnerable to global warming and rapid snowmelt.',
+        strategy: 'Strategy: Summit protection and continuous highland temperature monitoring.'
+      },
+      boinForest: {
+        type: 'ISLAND ZONE',
+        badgeClass: 'badge-island',
+        title: '🌴 Boin Jungle Canopy (Biodiversity Hub)',
+        desc: 'A dense tropical forest filled with giant flora and rare insects. It purifies the island air and serves as a sanctuary for endemic birds.',
+        strategy: 'Strategy: Strict anti-deforestation enforcement and native species conservation.'
+      },
+      fishmanCoast: {
+        type: 'ISLAND ZONE',
+        badgeClass: 'badge-island',
+        title: '🏖️ Sabaody Mangrove Coast (Coastal Buffer)',
+        desc: 'A sprawling coastal ecosystem that acts as a natural shield against massive Grand Line waves and Aqua Laguna storm surges.',
+        strategy: 'Strategy: Mangrove root restoration and coastal dune stabilization.'
+      },
+      punkVolcano: {
+        type: 'ISLAND ZONE',
+        badgeClass: 'badge-island',
+        title: '🌋 Punk Hazard Ridge (Volcanic Zone)',
+        desc: 'An active volcanic ridge on the eastern side of the island. Lava flows and volcanic ash threaten nearby woodland habitats during eruptions.',
+        strategy: 'Strategy: Eruption early-warning monitoring and protected volcanic buffer zones.'
+      },
+      moriFruit: {
+        type: 'DEVIL FRUIT (LOGIA)',
+        badgeClass: 'badge-fruit',
+        title: '🥦 Mori Mori no Mi (Woods-Woods Fruit)',
+        desc: 'Grants the ability to generate and control dense plant life even on barren soil, making it essential for restoring damaged ecosystems.',
+        strategy: 'Eco-Role: Rapid reforestation, soil stabilization, and carbon absorption.'
+      },
+      hieFruit: {
+        type: 'DEVIL FRUIT (LOGIA)',
+        badgeClass: 'badge-fruit',
+        title: '❄️ Hie Hie no Mi (Ice-Ice Fruit)',
+        desc: 'Regulates extreme heat and preserves glacial ice on Drum Peak to prevent habitat loss for alpine wildlife.',
+        strategy: 'Eco-Role: Glacier preservation and heatwave mitigation.'
+      },
+      numaFruit: {
+        type: 'DEVIL FRUIT (PARAMECIA)',
+        badgeClass: 'badge-fruit',
+        title: '🌊 Bari Bari no Mi (Barrier-Barrier Fruit)',
+        desc: 'Creates protective coastal barriers that deflect storm surges and prevent severe shoreline soil erosion.',
+        strategy: 'Eco-Role: Coastal erosion control and storm surge defense.'
+      }
+    };
+
+    function selectZone(key) {
+      const item = zones[key];
+      const card = document.getElementById('detailCard');
+      card.innerHTML = `
+        <span class="badge ${item.badgeClass}">${item.type}</span>
+        <h3>${item.title}</h3>
+        <p>${item.desc}</p>
+        <p style="margin-top: 10px; font-weight: bold; color: #2a9d8f;">${item.strategy}</p>
+      `;
+    }
+
+    function updateHealth(amount, message) {
+      health = Math.max(0, Math.min(100, health + amount));
+      renderHealth();
+      document.getElementById('simLog').textContent = message;
+    }
+
+    function resetHealth() {
+      health = 65;
+      renderHealth();
+      document.getElementById('simLog').textContent = 'Status: Biome reset to 65% baseline.';
+    }
+
+    function renderHealth() {
+      const bar = document.getElementById('healthBar');
+      const text = document.getElementById('healthText');
+      bar.style.width = health + '%';
+      text.textContent = health + '%';
+
+      if (health >= 70) {
+        bar.style.background = '#2a9d8f';
+      } else if (health >= 40) {
+        bar.style.background = '#e9c46a';
+      } else {
+        bar.style.background = '#c1121f';
+      }
+    }
+  </script>
+</body>
+</html>
